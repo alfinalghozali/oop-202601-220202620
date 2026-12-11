@@ -1,18 +1,32 @@
-package id.ac.upb.asetpinjam.api.aset;
+package id.ac.upb.asetpinjam.api.repository;
 
 import id.ac.upb.asetpinjam.model.Aset;
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
+import java.util.concurrent.ConcurrentHashMap;
+import org.springframework.stereotype.Repository;
 
-/** DISEDIAKAN dosen. Kontrak penyimpanan aset untuk lapisan API. Minggu 14: tulis implementasi JDBC. */
-public interface AsetRepository {
+@Repository
+public class AsetRepository {
 
-    void simpan(Aset aset);
+    private final Map<String, Aset> penyimpanan = new ConcurrentHashMap<>();
 
-    Optional<Aset> cariByKode(String kode);
+    public List<Aset> findAll() {
+        return new ArrayList<>(penyimpanan.values());
+    }
 
-    List<Aset> semua();
+    public Optional<Aset> findByKode(String kode) {
+        return Optional.ofNullable(penyimpanan.get(kode));
+    }
 
-    /** True jika ada yang terhapus. */
-    boolean hapus(String kode);
+    public Aset save(Aset aset) {
+        penyimpanan.put(aset.getKode(), aset);
+        return aset;
+    }
+
+    public boolean deleteByKode(String kode) {
+        return penyimpanan.remove(kode) != null;
+    }
 }
